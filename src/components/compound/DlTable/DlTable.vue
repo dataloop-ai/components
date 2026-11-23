@@ -494,7 +494,7 @@
                                     "
                                 >
                                     <td
-                                        v-if="hasDraggableRows && !isTreeTable"
+                                        v-if="hasDraggableRows"
                                         class="dl-table__drag-icon"
                                     >
                                         <dl-icon
