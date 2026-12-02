@@ -768,11 +768,13 @@ export default defineComponent({
             if (trimmed !== String(modelValue.value)) {
                 isInternalChange.value = true
 
-                input.value.innerHTML = trimmed
-                    .toString()
-                    .replace(/ /g, '&nbsp;')
-                updateSyntax()
-                setCaretAtTheEnd(input.value)
+                if (input.value) {
+                    input.value.innerHTML = trimmed
+                        .toString()
+                        .replace(/ /g, '&nbsp;')
+                    updateSyntax()
+                    setCaretAtTheEnd(input.value)
+                }
 
                 const toEmit = trimmed.replace(new RegExp('&nbsp;', 'g'), ' ')
                 emit('input', toEmit)
@@ -820,10 +822,12 @@ export default defineComponent({
                 const isValid = isValidNumber(toEmit)
                 if (!isValid) {
                     const trimmed = String(modelValue.value).trim()
-                    input.value.innerHTML = trimmed
-                        .toString()
-                        .replace(/ /g, '&nbsp;')
-                    setCaretAtTheEnd(input.value)
+                    if (input.value) {
+                        input.value.innerHTML = trimmed
+                            .toString()
+                            .replace(/ /g, '&nbsp;')
+                        setCaretAtTheEnd(input.value)
+                    }
                 } else if (
                     /**
                      * if the number ends with a dot followed by multiple zeros
@@ -832,10 +836,12 @@ export default defineComponent({
                     !toEmit.endsWith('.') &&
                     !new RegExp(/\.\d*0+$/, 'g').test(toEmit)
                 ) {
-                    input.value.innerHTML = String(Number(toEmit))
-                        .toString()
-                        .replace(/ /g, '&nbsp;')
-                    setCaretAtTheEnd(input.value)
+                    if (input.value) {
+                        input.value.innerHTML = String(Number(toEmit))
+                            .toString()
+                            .replace(/ /g, '&nbsp;')
+                        setCaretAtTheEnd(input.value)
+                    }
                 }
 
                 toEmit = Number(toEmit)
@@ -860,8 +866,10 @@ export default defineComponent({
                 const toEmit = newValue.replace(new RegExp('&nbsp;', 'g'), ' ')
                 emit('input', toEmit, e)
                 emit('update:model-value', toEmit)
-                input.value.innerHTML = toEmit.replace(/ /g, '&nbsp;')
-                setCaretAtTheEnd(input.value)
+                if (input.value) {
+                    input.value.innerHTML = toEmit.replace(/ /g, '&nbsp;')
+                    setCaretAtTheEnd(input.value)
+                }
                 isInternalChange.value = true
             }
             isMenuOpen.value = false
@@ -889,6 +897,7 @@ export default defineComponent({
         }
 
         const updateSyntax = () => {
+            if (!input.value) return
             setInnerHTMLWithCursor(input.value, (text) => {
                 const words = text.split(' ').map((word) => {
                     if (isSpecialWord(word)) {
@@ -937,7 +946,7 @@ export default defineComponent({
                 return
             }
 
-            if (val !== null && val !== undefined) {
+            if (val !== null && val !== undefined && input.value) {
                 if (val === input.value.innerHTML) {
                     return
                 }
@@ -976,7 +985,9 @@ export default defineComponent({
                     if (firstTime.value) {
                         if (readonly.value || disabled.value) {
                             prevInputValue.value = String(val)
-                            input.value.innerHTML = placeHolderHTML.value
+                            if (input.value) {
+                                input.value.innerHTML = placeHolderHTML.value
+                            }
                         } else {
                             onModelValueChange(val)
                         }
