@@ -350,7 +350,7 @@ export default defineComponent({
         ) => {
             const { noEmit, testCaret } = options
 
-            if (!input.value) return
+            if (input.value === null || input.value === undefined) return
 
             showSuggestions.value = false
 
@@ -594,7 +594,7 @@ export default defineComponent({
 
         const setInputFromModel = (value: string) => {
             searchQuery.value = value
-            if (input.value) {
+            if (input.value !== null && input.value !== undefined) {
                 input.value.innerHTML = value
             }
 
@@ -676,7 +676,7 @@ export default defineComponent({
         const onClear = () => {
             cancelBlur.value = cancelBlur.value === 0 ? 1 : cancelBlur.value
             searchQuery.value = ''
-            if (input.value) {
+            if (input.value !== null && input.value !== undefined) {
                 input.value.innerHTML = ''
             }
             emit('update:model-value', {})
@@ -872,7 +872,11 @@ export default defineComponent({
                 return
             }
 
-            if (!input.value || !input.value.innerHTML.length) {
+            if (
+                input.value === null ||
+                input.value === undefined ||
+                !input.value.innerHTML.length
+            ) {
                 return
             }
 

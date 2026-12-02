@@ -768,7 +768,7 @@ export default defineComponent({
             if (trimmed !== String(modelValue.value)) {
                 isInternalChange.value = true
 
-                if (input.value) {
+                if (input.value !== null && input.value !== undefined) {
                     input.value.innerHTML = trimmed
                         .toString()
                         .replace(/ /g, '&nbsp;')
@@ -822,7 +822,7 @@ export default defineComponent({
                 const isValid = isValidNumber(toEmit)
                 if (!isValid) {
                     const trimmed = String(modelValue.value).trim()
-                    if (input.value) {
+                    if (input.value !== null && input.value !== undefined) {
                         input.value.innerHTML = trimmed
                             .toString()
                             .replace(/ /g, '&nbsp;')
@@ -836,7 +836,7 @@ export default defineComponent({
                     !toEmit.endsWith('.') &&
                     !new RegExp(/\.\d*0+$/, 'g').test(toEmit)
                 ) {
-                    if (input.value) {
+                    if (input.value !== null && input.value !== undefined) {
                         input.value.innerHTML = String(Number(toEmit))
                             .toString()
                             .replace(/ /g, '&nbsp;')
@@ -866,7 +866,7 @@ export default defineComponent({
                 const toEmit = newValue.replace(new RegExp('&nbsp;', 'g'), ' ')
                 emit('input', toEmit, e)
                 emit('update:model-value', toEmit)
-                if (input.value) {
+                if (input.value !== null && input.value !== undefined) {
                     input.value.innerHTML = toEmit.replace(/ /g, '&nbsp;')
                     setCaretAtTheEnd(input.value)
                 }
@@ -897,7 +897,7 @@ export default defineComponent({
         }
 
         const updateSyntax = () => {
-            if (!input.value) return
+            if (input.value === null || input.value === undefined) return
             setInnerHTMLWithCursor(input.value, (text) => {
                 const words = text.split(' ').map((word) => {
                     if (isSpecialWord(word)) {
@@ -946,7 +946,12 @@ export default defineComponent({
                 return
             }
 
-            if (val !== null && val !== undefined && input.value) {
+            if (
+                val !== null &&
+                val !== undefined &&
+                input.value !== null &&
+                input.value !== undefined
+            ) {
                 if (val === input.value.innerHTML) {
                     return
                 }
@@ -985,7 +990,10 @@ export default defineComponent({
                     if (firstTime.value) {
                         if (readonly.value || disabled.value) {
                             prevInputValue.value = String(val)
-                            if (input.value) {
+                            if (
+                                input.value !== null &&
+                                input.value !== undefined
+                            ) {
                                 input.value.innerHTML = placeHolderHTML.value
                             }
                         } else {
