@@ -91,6 +91,7 @@ export default defineComponent({
         },
         onRowHoverStart(event: MouseEvent) {
             const row = this.$props.props?.row
+
             this.$emit('rowHoverStart', event, row)
         },
         onRowHoverEnd(event: MouseEvent) {
