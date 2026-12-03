@@ -5,7 +5,8 @@
         :data-id="props.row.id"
         :class="trClasses"
         v-bind="$attrs"
-        v-on="listeners"
+        @mouseenter="onRowHoverStart"
+        @mouseleave="onRowHoverEnd"
     >
         <slot />
     </tr>
@@ -25,6 +26,7 @@ export default defineComponent({
             default: null
         }
     },
+    emits: ['rowHoverStart', 'rowHoverEnd'],
     computed: {
         childrenComputed(): number | null {
             return this.children
@@ -33,9 +35,8 @@ export default defineComponent({
             if (isVue2) {
                 // @ts-ignore
                 return this.$listeners
-            } else {
-                return this.$attrs
             }
+            return undefined
         },
         trClasses(): string {
             let classes = 'dl-tr'
@@ -64,7 +65,7 @@ export default defineComponent({
                 if (!this.$refs.dlTrTreeRef) {
                     return
                 }
-                (this.$refs.dlTrTreeRef as any).setAttribute(
+                ;(this.$refs.dlTrTreeRef as any).setAttribute(
                     'data-is-visible',
                     row.isExpandedParent || row.level === 1
                 )
@@ -72,7 +73,7 @@ export default defineComponent({
             deep: true
         },
         childrenComputed(value) {
-            (this.$refs.dlTrTreeRef as any).setAttribute(
+            ;(this.$refs.dlTrTreeRef as any).setAttribute(
                 'data-children',
                 value
             )
@@ -83,10 +84,19 @@ export default defineComponent({
     },
     methods: {
         setAttributeChildren() {
-            (this.$refs.dlTrTreeRef as any).setAttribute(
+            ;(this.$refs.dlTrTreeRef as any).setAttribute(
                 'data-children',
                 this.children
             )
+        },
+        onRowHoverStart(event: MouseEvent) {
+            const row = this.$props.props?.row
+
+            this.$emit('rowHoverStart', event, row)
+        },
+        onRowHoverEnd(event: MouseEvent) {
+            const row = this.$props.props?.row
+            this.$emit('rowHoverEnd', event, row)
         }
     }
 })

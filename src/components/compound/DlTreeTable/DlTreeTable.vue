@@ -666,6 +666,12 @@ export default defineComponent({
                 },
                 onUpdateExpandedRow: () =>
                     updateExpandedRow(!row.isExpanded, getRowKey.value(row)),
+                onRowHoverStart: (...args: any) => {
+                    emit('row-hover-start', ...args)
+                },
+                onRowHoverEnd: (...args: any) => {
+                    emit('row-hover-end', ...args)
+                },
                 on: {
                     'update:model-value': (adding: boolean, evt: Event) => {
                         updateSelectionHierarchy(adding, evt, row)
