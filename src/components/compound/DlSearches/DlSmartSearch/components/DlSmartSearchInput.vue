@@ -643,8 +643,10 @@ export default defineComponent({
         }
 
         const processBlur = () => {
-            input.value.scrollLeft = 0
-            input.value.scrollTop = 0
+            if (input.value) {
+                input.value.scrollLeft = 0
+                input.value.scrollTop = 0
+            }
             focused.value = false
             expanded.value = true
             updateJSONQuery()

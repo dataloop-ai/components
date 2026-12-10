@@ -20,38 +20,56 @@ export const useToast = (globalProps: { [key: string]: any } = {}) => {
                 identifier: v4()
             }
 
+            const cleanupToast = () => {
+                delete state.toasts[defaultProps.identifier]
+                if (state.prevToastId === defaultProps.identifier) {
+                    state.prevToastId = null
+                }
+            }
+
             const propsData = Object.assign(
                 {},
                 defaultProps,
                 globalProps,
                 options,
                 {
-                    removed: () => {
-                        delete state.toasts[defaultProps.identifier]
-                    },
+                    removed: cleanupToast,
+                    // Vue 3 event listeners require the onXxx convention.
+                    // The component emits 'removed', so the prop must be 'onRemoved'.
+                    // Without this, state.toasts is never cleaned up in Vue 3,
+                    // causing the dedup logic to suppress every repeated toast.
+                    onRemoved: cleanupToast,
                     on: {
-                        removed: () => {
-                            delete state.toasts[defaultProps.identifier]
-                        }
+                        removed: cleanupToast
                     }
                 }
             )
 
             if (state.prevToastId && state.toasts[state.prevToastId]) {
                 const toast = state.toasts[state.prevToastId]
-                const props = isVue3 ? toast.props : toast.$children[0]
-                const similar =
-                    propsData.message === props.message &&
-                    propsData.type === props.type
-                if (similar) {
-                    if (isVue3) {
-                        toast.proxy.updateCount(toast.proxy.count + 1)
-                    } else {
-                        toast.$children[0].updateCount(
-                            toast.$children[0].count + 1
-                        )
+                // Guard against stale closed toasts (e.g. when onRemoved didn't
+                // fire in time). In Vue 3, check the component's isActive ref.
+                const isStillActive = isVue3
+                    ? toast.proxy?.isActive?.value !== false
+                    : true
+                if (isStillActive) {
+                    const props = isVue3 ? toast.props : toast.$children[0]
+                    const similar =
+                        propsData.message === props.message &&
+                        propsData.type === props.type
+                    if (similar) {
+                        if (isVue3) {
+                            toast.proxy.updateCount(toast.proxy.count + 1)
+                        } else {
+                            toast.$children[0].updateCount(
+                                toast.$children[0].count + 1
+                            )
+                        }
+                        return
                     }
-                    return
+                } else {
+                    delete state.toasts[state.prevToastId]
+                    state.prevToastId = null
                 }
             }
 
